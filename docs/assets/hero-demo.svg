@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280" role="img" aria-label="NovaPad Animated Multi-Touch Gesture Demonstration">
+  <defs>
+    <linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B18"/>
+      <stop offset="50%" stop-color="#11162B"/>
+      <stop offset="100%" stop-color="#0A2333"/>
+    </linearGradient>
+    <linearGradient id="rimCyan" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="rimPurple" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="280" rx="20" fill="url(#heroBg)" stroke="rgba(34,211,238,0.3)" stroke-width="1.5"/>
+
+  <!-- Left Label -->
+  <text x="48" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="38" font-weight="700" fill="#FFFFFF">NovaPad Ultimate</text>
+  <text x="48" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="#22D3EE">CROSS-PLATFORM TRACKPAD PRODUCTIVITY PLATFORM</text>
+  <text x="48" y="156" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" fill="#CBD5E1">• Edge Sliders (Brightness &amp; Volume)</text>
+  <text x="48" y="182" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" fill="#CBD5E1">• 3-Finger Tap Middle-Click &amp; CAD Pan Drag</text>
+  <text x="48" y="208" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" fill="#CBD5E1">• 4-Finger Window Snapping &amp; JSON Rules</text>
+  <text x="48" y="234" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#94A3B8">macOS (Universal/Intel/ARM) • Windows x64 • Linux x86_64</text>
+
+  <!-- Stylized Trackpad -->
+  <rect x="556" y="42" width="356" height="196" rx="22" fill="rgba(255,255,255,0.05)" stroke="rgba(34,211,238,0.55)" stroke-width="2"/>
+
+  <!-- Left Edge Slider (Brightness) -->
+  <rect x="572" y="64" width="16" height="152" rx="8" fill="rgba(34,211,238,0.12)"/>
+  <rect x="572" y="140" width="16" height="76" rx="8" fill="url(#rimCyan)">
+    <animate attributeName="y" values="160;84;160" dur="3.6s" repeatCount="indefinite"/>
+    <animate attributeName="height" values="56;132;56" dur="3.6s" repeatCount="indefinite"/>
+  </rect>
+  <text x="598" y="80" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#22D3EE">BRIGHT</text>
+
+  <!-- Right Edge Slider (Volume) -->
+  <rect x="880" y="64" width="16" height="152" rx="8" fill="rgba(168,85,247,0.12)"/>
+  <rect x="880" y="120" width="16" height="96" rx="8" fill="url(#rimPurple)">
+    <animate attributeName="y" values="110;170;90;110" dur="4.2s" repeatCount="indefinite"/>
+    <animate attributeName="height" values="106;46;126;106" dur="4.2s" repeatCount="indefinite"/>
+  </rect>
+  <text x="844" y="80" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#A855F7">VOL</text>
+
+  <!-- Animated 3-Finger Glide Group -->
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="-30,0; 34,0; -30,0" dur="3.4s" repeatCount="indefinite"/>
+    <circle cx="696" cy="146" r="22" fill="#22D3EE" opacity="0.22"/>
+    <circle cx="696" cy="146" r="9" fill="#FFFFFF"/>
+    <circle cx="734" cy="132" r="24" fill="#22D3EE" opacity="0.26"/>
+    <circle cx="734" cy="132" r="10" fill="#FFFFFF"/>
+    <circle cx="772" cy="146" r="22" fill="#A855F7" opacity="0.22"/>
+    <circle cx="772" cy="146" r="9" fill="#FFFFFF"/>
+  </g>
+  <text x="678" y="216" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#94A3B8">3-FINGER MULTI-TOUCH ENGINE</text>
+</svg>

@@ -1,78 +1,105 @@
-# NovaPad Ultimate
+<p align="center">
+  <img src="docs/assets/logo.svg" width="96" alt="NovaPad Logo" />
+</p>
 
-**Unified, futuristic, zero-dependency cross-platform Trackpad & Desktop Control Suite.**
+<h1 align="center">NovaPad Ultimate</h1>
 
-NovaPad Ultimate brings together concepts inspired by **Glide**, **OpenGestures**, **LinearMouse**, **MiddleClick**, **MiddleDrag**, and **MTMR** into a clean, modular, MIT-licensed architecture targeting **macOS (Universal, Intel, Apple Silicon)**, **Windows 10/11**, and **Linux**.
+<p align="center">
+  <strong>An advanced, customizable, cross-platform trackpad productivity platform.</strong><br/>
+  Edge sliders • 3-finger middle-click &amp; CAD drag • Window snapping • JSON gesture rules • Real hardware telemetry
+</p>
+
+<p align="center">
+  <a href="https://github.com/lutakrsh-a11y/NovaPad/actions"><img src="https://github.com/lutakrsh-a11y/NovaPad/actions/workflows/build-release.yml/badge.svg" alt="Build Status" /></a>
+  <a href="https://github.com/lutakrsh-a11y/NovaPad/releases/latest"><img src="https://img.shields.io/github/v/release/lutakrsh-a11y/NovaPad?color=22d3ee" alt="Latest Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-a855f7" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/dependencies-zero-10b981" alt="Zero Dependencies" />
+</p>
+
+<p align="center">
+  <img src="docs/assets/hero-demo.svg" width="900" alt="NovaPad Ultimate Animated Gesture Demo" />
+</p>
 
 ---
 
-## Highlights (`v2.0.0`)
+## Why NovaPad?
 
-- **macOS Native Liquid Glass App (`NovaPad.app`):**
-  - 10 real sidebar pages: **Overview**, **Gesture Studio**, **Trackpad Controls**, **Edge Controls**, **Window Manager**, **Automation Studio**, **Device Monitor**, **Appearance**, **Settings**, **Diagnostics**.
-  - 3 Glass themes (**Dark Glass**, **Light Glass**, **Aurora**) + 6 custom accent colors.
-  - Real-time **Live Trackpad Radar** streaming active multi-touch contacts and edge slider zones.
-  - Real hardware telemetry via Mach, `sysctl`, and `IOKit` (CPU %, RAM GB, Battery %, uptime — zero mock numbers).
-  - Declarative JSON gesture rules (`~/.config/novapad/config.json`) with **per-app bundle ID filtering**, Import/Export JSON, 4 built-in presets, custom icon (`AppIcon.icns`), rolling logs, and clean uninstall helper.
-- **Windows 10/11 Native Adapter (`novapad-win.exe`):**
-  - Direct Win32 FFI (`kernel32` / `user32`, zero external crates): `SendInput` middle-click/media/volume, `SetWindowPos` snapping, `SystemParametersInfoW` pointer speed, `GlobalMemoryStatusEx` & `GetSystemPowerStatus` telemetry.
-- **Linux Native Adapter (`novapad-linux`):**
-  - Zero external crates: `/proc` & `/sys` hardware monitoring, honest **X11 vs Wayland** detection, `/proc/bus/input/devices` touchpad inspection, and `xdotool`/`wmctrl`/`pactl`/`brightnessctl` adapters with explicit capability reporting.
-
----
+On laptops, power users often install **4–5 separate utilities** just to get rim brightness/volume sliders, middle-click taps, 3-finger CAD/3D panning, window snapping, and scroll tuning. **NovaPad Ultimate** unifies those workflows into a clean, **MIT-licensed, zero-third-party-dependency** platform with native OS adapters and zero telemetry.
 
 ## Downloads
 
-Grab builds from [GitHub Releases](https://github.com/lutakrsh-a11y/NovaPad/releases):
+Get verified builds from **[GitHub Releases](https://github.com/lutakrsh-a11y/NovaPad/releases/latest)**:
 
-| Platform | Packages |
-| --- | --- |
-| **macOS Universal** (`arm64` + `x86_64`) | `NovaPad-universal.dmg` / `NovaPad-universal.zip` |
-| **macOS Intel** (`x86_64`) | `NovaPad-intel-x86_64.dmg` / `NovaPad-intel-x86_64.zip` |
-| **macOS Apple Silicon** (`arm64`) | `NovaPad-apple-silicon-arm64.dmg` / `NovaPad-apple-silicon-arm64.zip` |
-| **Windows 10/11** (`x64`) | `NovaPad-Windows-x64-Setup.exe` / `NovaPad-Windows-x64-Portable.zip` |
-| **Linux** (`x86_64`) | `NovaPad-Linux-x86_64.AppImage` / `.deb` / `.rpm` / `-Portable.tar.gz` |
+| Operating System | Architecture | Package | Experience |
+| --- | --- | --- | --- |
+| **macOS 13+** | Universal (`arm64` + `x86_64`) | `NovaPad-universal.dmg` / `.zip` | Full 10-page **Liquid Glass SwiftUI Studio** |
+| **macOS 13+** | Intel (`x86_64`) | `NovaPad-intel-x86_64.dmg` / `.zip` | Full 10-page **Liquid Glass SwiftUI Studio** |
+| **macOS 13+** | Apple Silicon (`arm64`) | `NovaPad-apple-silicon-arm64.dmg` / `.zip` | Full 10-page **Liquid Glass SwiftUI Studio** |
+| **Windows 10/11** | `x64` | `NovaPad-Windows-x64-Setup.exe` / `-Portable.zip` | Native Win32 CLI adapter (GUI on roadmap) |
+| **Linux** | `x86_64` | `.AppImage` / `.deb` / `.rpm` / `-Portable.tar.gz` | Native X11/Wayland/procfs CLI adapter (GUI on roadmap) |
 
-> See [docs/PLATFORM_MATRIX.md](docs/PLATFORM_MATRIX.md) for an honest OS-by-OS breakdown of supported vs unavailable features and CI verification status.
+> See **[docs/PLATFORM_MATRIX.md](docs/PLATFORM_MATRIX.md)** for an honest feature-by-feature breakdown across macOS, Windows, and Linux.
 
----
+## Key Features
 
-## Quick Start
+- **Edge Controls:** Slide along the left/right trackpad rim to control **Brightness**, **Volume**, or **Scroll** with customizable rim width and sensitivity.
+- **MiddleClick & MiddleDrag:** Configurable 2–5 finger tap for real middle-click, plus 3-finger middle-drag for **Blender, CAD, and Figma** panning.
+- **Window Manager:** 4-finger swipes and one-click tiles for **Left, Right, Top, Bottom, Maximize, Center**, Mission Control, and app switching.
+- **Gesture Studio (JSON Rules):** Declarative rules at `~/.config/novapad/config.json` with **per-app bundle ID filters**, Import/Export JSON, and live rule testing.
+- **Linear Scroll & TrackPoint Mode:** Scroll reversal, speed scaling, acceleration flattening (`CGEventTap` on macOS), and double-tap-and-hold TrackPoint mode.
+- **Liquid Glass UI (macOS):** 10 real sidebar pages, **Dark Glass / Light Glass / Aurora** themes, 6 custom accents, live **Trackpad Radar**, and real **CPU / RAM / Battery** telemetry (`Mach` / `sysctl` / `IOKit`).
+- **Privacy & Security:** Zero network telemetry, zero third-party runtime dependencies, clean-room MIT licensing, bounded logs, and a one-click clean uninstall helper.
 
-### macOS
-1. Open `NovaPad-universal.dmg` and drag **NovaPad.app** to `/Applications`.
+## Quick Start (macOS)
+
+1. Open `NovaPad-universal.dmg` and drag **NovaPad.app** to **Applications**.
 2. Remove ad-hoc quarantine on first launch if prompted:
    ```bash
    xattr -cr /Applications/NovaPad.app && open /Applications/NovaPad.app
    ```
-3. Inside **NovaPad → Overview**, click **Grant Access** and enable NovaPad in **System Settings → Privacy & Security → Accessibility**.
+3. Click **Grant Access** inside NovaPad and enable it under **System Settings → Privacy & Security → Accessibility**.
+4. Flip **Engine Live** ON in the bottom-left sidebar.
 
----
-
-## Repository Structure
-
-```text
-core/               Shared Rust gesture engine, JSON schema & preset registry
-platform/macos/     Native Swift + CMultitouchBridge + Liquid Glass SwiftUI app
-platform/windows/   Native Win32 Rust adapter (Setup.exe & Portable ZIP)
-platform/linux/     Native Linux Rust adapter (AppImage, .deb, .rpm, tar.gz)
-ui/                 Shared Liquid Glass design tokens
-resources/          Generated AppIcon.png / AppIcon.icns
-tests/              Swift unit & integration test suite
-scripts/            macOS, Windows, Linux builders & icon generator
-docs/               Architecture, Building, Installation, Matrix, Attribution
-.github/workflows/  Automated 3-OS build, test & release pipeline
+### CLI Diagnostics
+```bash
+/Applications/NovaPad.app/Contents/MacOS/NovaPad --diagnostics
+/Applications/NovaPad.app/Contents/MacOS/NovaPad --presets
+/Applications/NovaPad.app/Contents/MacOS/NovaPad --export-config
 ```
+
+## Example Configuration (`~/.config/novapad/config.json`)
+
+```json
+{
+  "schemaVersion": 2,
+  "activePresetName": "Default Pro",
+  "engineEnabled": true,
+  "appearance": { "theme": "aurora", "accent": "cyan", "radarGlowEnabled": true },
+  "edgeSliders": { "enabled": true, "edgeWidth": 0.08, "leftTarget": "brightness", "rightTarget": "volume" },
+  "middleClickDrag": { "middleClickEnabled": true, "middleClickFingers": 3, "middleDragEnabled": true, "middleDragFingers": 3 }
+}
+```
+
+## Troubleshooting & FAQ
+
+- **Gestures do nothing on macOS?** Grant Accessibility permission and verify **Engine Live** is ON in the sidebar.
+- **Ad-hoc build warning?** Run `xattr -cr /Applications/NovaPad.app`. Apple Developer ID notarization is on our [ROADMAP.md](ROADMAP.md).
+- **Why does Wayland restrict window snapping on Linux?** Wayland compositors intentionally block global window repositioning; NovaPad reports this honestly via `--capabilities`.
+- **Does NovaPad collect any data?** No. Zero telemetry, zero accounts, zero external servers.
 
 ## Documentation
 
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- [PLATFORM_MATRIX.md](docs/PLATFORM_MATRIX.md)
-- [BUILDING.md](docs/BUILDING.md)
-- [INSTALLATION.md](docs/INSTALLATION.md)
-- [ATTRIBUTION.md](docs/ATTRIBUTION.md)
-- [CONTRIBUTING.md](docs/CONTRIBUTING.md)
-- [CHANGELOG.md](docs/CHANGELOG.md)
+- [Platform Capability Matrix](docs/PLATFORM_MATRIX.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Comparison vs Other Tools](docs/COMPARISON.md)
+- [Building from Source](docs/BUILDING.md)
+- [Installation & Uninstallation](docs/INSTALLATION.md)
+- [Open-Source Attribution & License Audit](docs/ATTRIBUTION.md)
+- [Roadmap](ROADMAP.md) · [Changelog](docs/CHANGELOG.md) · [Support](SUPPORT.md) · [Security](SECURITY.md)
+
+## Contributing
+
+Contributions are welcome! Check [CONTRIBUTING.md](docs/CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and our **`good first issue`** tickets on GitHub.
 
 ## License
 

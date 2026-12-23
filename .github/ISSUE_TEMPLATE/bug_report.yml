@@ -1,0 +1,40 @@
+name: Bug Report
+description: Report a crash, gesture glitch, packaging issue, or documentation mismatch
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System & Architecture
+      options:
+        - macOS Intel (x86_64)
+        - macOS Apple Silicon (arm64)
+        - macOS Universal
+        - Windows 10/11 (x64)
+        - Linux X11 (x86_64)
+        - Linux Wayland (x86_64)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: NovaPad Version
+      placeholder: "v2.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open NovaPad
+        2. Enable ...
+        3. Perform ...
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Output of `--diagnostics`
+      render: json

@@ -1,0 +1,28 @@
+name: Feature Request
+description: Propose a new gesture, OS integration, preset, or UI improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What trackpad workflow is missing or frustrating right now?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: How should NovaPad solve it cleanly without unnecessary bloat?
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Target Platform
+      options:
+        - All Platforms
+        - macOS
+        - Windows 10/11
+        - Linux
