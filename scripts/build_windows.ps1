@@ -25,7 +25,11 @@ Compress-Archive -Path "$PortableDir\*" -DestinationPath $PortableZip -Force
 Write-Host "==> Created $PortableZip"
 
 # Build real Windows Setup.exe + Uninstaller via NSIS if makensis is available
-if (Get-Command makensis -ErrorAction SilentlyContinue) {
+$Makensis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
+if (-not $Makensis -and (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
+    $Makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
+}
+if ($Makensis) {
     $NsisScript = Join-Path $Dist "novapad.nsi"
     $OutSetup = Join-Path $Dist "NovaPad-Windows-x64-Setup.exe"
     @"
@@ -56,7 +60,7 @@ Section "Uninstall"
     RMDir "`$INSTDIR"
 SectionEnd
 "@ | Set-Content -Path $NsisScript -Encoding UTF8
-    makensis $NsisScript
+    & $Makensis $NsisScript
     Write-Host "==> Created $OutSetup"
 } else {
     Write-Host "NOTE: makensis not found; skipping Setup.exe"
