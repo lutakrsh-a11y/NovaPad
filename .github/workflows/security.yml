@@ -17,11 +17,14 @@ jobs:
 
       - name: Verify zero third-party Cargo runtime dependencies
         run: |
-          if grep -qE '^\[dependencies\]' Cargo.toml && grep -v 'novapad-core' Cargo.toml | grep -E '^[a-z0-9_-]+\s*=\s*"' ; then
-            echo "Unexpected external dependency found in Cargo.toml"
-            exit 1
-          fi
-          echo "Zero third-party Cargo dependencies verified."
+          for f in Cargo.toml core/rust-core/Cargo.toml platform/windows/Cargo.toml platform/linux/Cargo.toml; do
+            ext=$(awk '/^\[dependencies\]/{flag=1; next} /^\[/{flag=0} flag && /=/{print}' "$f" | grep -v 'path =' | grep -v '^[[:space:]]*$' || true)
+            if [ -n "$ext" ]; then
+              echo "Unexpected external dependency in $f: $ext"
+              exit 1
+            fi
+          done
+          echo "Zero third-party Cargo dependencies verified across workspace."
 
       - name: Verify MIT license present & clean-room hygiene
         run: |
