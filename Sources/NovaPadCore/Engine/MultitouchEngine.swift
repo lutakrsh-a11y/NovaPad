@@ -4,6 +4,11 @@ import Foundation
 public protocol MultitouchEngineDelegate: AnyObject {
     func multitouchEngine(_ engine: MultitouchEngine, didEmit event: GestureEvent)
     func multitouchEngine(_ engine: MultitouchEngine, didUpdateStatus status: String)
+    func multitouchEngine(_ engine: MultitouchEngine, didUpdateContacts contacts: [TouchContact])
+}
+
+public extension MultitouchEngineDelegate {
+    func multitouchEngine(_ engine: MultitouchEngine, didUpdateContacts contacts: [TouchContact]) {}
 }
 
 /// Thread-safe coordinator bridging Apple's MultitouchSupport.framework,
@@ -21,6 +26,7 @@ public final class MultitouchEngine {
     private let executor: ActionExecutor
     private let linearTuning: LinearTuningEngine
     private var currentConfig: NovaPadConfig
+    private var lastVisualUpdateTime: Double = 0
 
     public init(config: NovaPadConfig = .default) {
         self.currentConfig = config
@@ -72,6 +78,16 @@ public final class MultitouchEngine {
         processingQueue.async { [weak self] in
             guard let self = self else { return }
             let frame = TouchFrame(timestamp: timestamp, contacts: touches)
+
+            // Throttle live visualizer updates (~30 FPS) to stay ultra-lightweight
+            if (timestamp - self.lastVisualUpdateTime) >= 0.033 {
+                self.lastVisualUpdateTime = timestamp
+                let active = frame.activeContacts
+                DispatchQueue.main.async {
+                    self.delegate?.multitouchEngine(self, didUpdateContacts: active)
+                }
+            }
+
             let events = self.recognizer.process(frame: frame)
             guard !events.isEmpty else { return }
 

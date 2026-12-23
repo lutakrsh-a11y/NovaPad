@@ -11,11 +11,13 @@ final class NovaPadViewModel: ObservableObject, MultitouchEngineDelegate {
     @Published var diagnostics: DiagnosticsReport
     @Published var engineRunning: Bool = false
     @Published var engineStatus: String = "Idle"
-    @Published var lastEventLabel: String = "Waiting for gesture…"
+    @Published var lastEventLabel: String = "Touch trackpad to test live radar"
+    @Published var liveContacts: [TouchContact] = []
     @Published var launchAtLogin: Bool = LaunchAtLogin.isEnabled
 
     private let store = ConfigStore()
     private let engine = MultitouchEngine.shared
+    private var clearTimer: Timer?
 
     init() {
         let loaded = store.load()
@@ -55,7 +57,10 @@ final class NovaPadViewModel: ObservableObject, MultitouchEngineDelegate {
     func requestAccessibilityPermission() {
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
         _ = AXIsProcessTrustedWithOptions(options)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             self.refreshDiagnostics()
         }
     }
@@ -144,51 +149,76 @@ final class NovaPadViewModel: ObservableObject, MultitouchEngineDelegate {
         engineStatus = status
         engineRunning = engine.isRunning
     }
+
+    func multitouchEngine(_ engine: MultitouchEngine, didUpdateContacts contacts: [TouchContact]) {
+        liveContacts = contacts
+        clearTimer?.invalidate()
+        if !contacts.isEmpty {
+            clearTimer = Timer.scheduledTimer(withTimeInterval: 0.18, repeats: false) { [weak self] _ in
+                self?.liveContacts = []
+            }
+        }
+    }
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var statusItem: NSStatusItem!
-    private var popover: NSPopover!
+    private var mainWindow: NSWindow!
     private var viewModel: NovaPadViewModel!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         viewModel = NovaPadViewModel()
 
-        popover = NSPopover()
-        popover.contentSize = NSSize(width: 440, height: 560)
-        popover.behavior = .transient
-        popover.animates = true
-        popover.contentViewController = NSHostingController(
-            rootView: NovaPadView(viewModel: viewModel)
-        )
+        // Create visible main dashboard window immediately on launch
+        let hostingController = NSHostingController(rootView: NovaPadView(viewModel: viewModel))
+        mainWindow = NSWindow(contentViewController: hostingController)
+        mainWindow.title = "NovaPad — Futuristic Trackpad Suite"
+        mainWindow.styleMask = [.titled, .closable, .miniaturizable]
+        mainWindow.isReleasedWhenClosed = false
+        mainWindow.titlebarAppearsTransparent = true
+        mainWindow.backgroundColor = NSColor(red: 0.06, green: 0.08, blue: 0.14, alpha: 1.0)
+        mainWindow.setContentSize(NSSize(width: 480, height: 640))
+        mainWindow.center()
+        mainWindow.delegate = self
 
+        // Menu bar icon for quick access anytime
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
-            let symbolName = "hand.point.up.left.fill"
-            if let img = NSImage(systemSymbolName: symbolName, accessibilityDescription: "NovaPad") {
+            if let img = NSImage(systemSymbolName: "rectangle.and.hand.point.up.left.filled", accessibilityDescription: "NovaPad") {
                 img.isTemplate = true
                 button.image = img
-            } else {
-                button.title = "NP"
+                button.imagePosition = .imageLeading
             }
-            button.action = #selector(togglePopover(_:))
+            button.title = "Nova"
+            button.action = #selector(toggleMainWindow(_:))
             button.target = self
-            button.toolTip = "NovaPad — Futuristic Trackpad Suite"
+            button.toolTip = "Click to open NovaPad Dashboard"
         }
+
+        // Bring window right to the front on launch
+        showMainWindow()
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showMainWindow()
+        return true
     }
 
     func applicationWillTerminate(_ notification: Notification) {
         MultitouchEngine.shared.stop()
     }
 
-    @objc private func togglePopover(_ sender: Any?) {
-        guard let button = statusItem.button else { return }
-        if popover.isShown {
-            popover.performClose(sender)
+    @objc private func toggleMainWindow(_ sender: Any?) {
+        if mainWindow.isVisible && NSApp.isActive {
+            mainWindow.orderOut(nil)
         } else {
-            viewModel.refreshDiagnostics()
-            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-            NSApp.activate(ignoringOtherApps: true)
+            showMainWindow()
         }
+    }
+
+    private func showMainWindow() {
+        viewModel.refreshDiagnostics()
+        mainWindow.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 }

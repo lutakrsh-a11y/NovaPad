@@ -52,7 +52,7 @@ struct NovaPadView: View {
             Divider().opacity(0.2)
             footer
         }
-        .frame(width: 440, height: 560)
+        .frame(width: 480, height: 640)
         .background(
             LinearGradient(
                 colors: [
@@ -141,6 +141,8 @@ struct NovaPadView: View {
 
     private var overviewSection: some View {
         VStack(alignment: .leading, spacing: 12) {
+            trackpadRadarCard
+
             statusCard(
                 title: "Live Engine",
                 value: viewModel.engineRunning ? "ACTIVE" : "PAUSED",
@@ -152,16 +154,16 @@ struct NovaPadView: View {
                 title: "Last Gesture Pulse",
                 value: viewModel.lastEventLabel,
                 subtitle: viewModel.diagnostics.accessibilityTrusted
-                    ? "Accessibility granted"
-                    : "Accessibility permission needed for snapping & clicks",
-                accent: .cyan
+                    ? "Accessibility granted — all gestures active"
+                    : "Accessibility permission needed for snapping, middle-click & scroll tuning",
+                accent: viewModel.diagnostics.accessibilityTrusted ? .cyan : .orange
             )
 
             if !viewModel.diagnostics.accessibilityTrusted {
                 Button {
                     viewModel.requestAccessibilityPermission()
                 } label: {
-                    Label("Grant Accessibility Permission", systemImage: "lock.open.fill")
+                    Label("Enable Accessibility Permission", systemImage: "lock.open.fill")
                         .font(.system(size: 12, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
@@ -178,6 +180,72 @@ struct NovaPadView: View {
                 moduleRow("OpenGestures Rule Engine", enabled: !viewModel.config.gestureRules.isEmpty)
             }
         }
+    }
+
+    private var trackpadRadarCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("LIVE TRACKPAD RADAR")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundColor(.cyan)
+                Spacer()
+                Text("\(viewModel.liveContacts.count) finger(s)")
+                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                    .foregroundColor(viewModel.liveContacts.isEmpty ? .gray : .green)
+            }
+
+            GeometryReader { geo in
+                ZStack {
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(Color.black.opacity(0.45))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(Color.cyan.opacity(0.35), lineWidth: 1)
+                        )
+
+                    // Left / right edge slider zones
+                    if viewModel.config.edgeSliders.enabled {
+                        let edgeW = max(14, geo.size.width * CGFloat(viewModel.config.edgeSliders.edgeWidth))
+                        HStack {
+                            Rectangle()
+                                .fill(Color.cyan.opacity(0.10))
+                                .frame(width: edgeW)
+                            Spacer()
+                            Rectangle()
+                                .fill(Color.purple.opacity(0.10))
+                                .frame(width: edgeW)
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+
+                    if viewModel.liveContacts.isEmpty {
+                        Text("Slide or tap trackpad to see live touch points")
+                            .font(.system(size: 11))
+                            .foregroundColor(.gray.opacity(0.85))
+                    } else {
+                        ForEach(viewModel.liveContacts, id: \.fingerID) { contact in
+                            let cx = CGFloat(contact.position.x) * geo.size.width
+                            let cy = (1.0 - CGFloat(contact.position.y)) * geo.size.height
+                            Circle()
+                                .fill(
+                                    RadialGradient(
+                                        colors: [.white, .cyan, .clear],
+                                        center: .center,
+                                        startRadius: 2,
+                                        endRadius: 18
+                                    )
+                                )
+                                .frame(width: 34, height: 34)
+                                .position(x: cx, y: cy)
+                        }
+                    }
+                }
+            }
+            .frame(height: 110)
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.05)))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.cyan.opacity(0.25), lineWidth: 1))
     }
 
     private var glideSection: some View {
