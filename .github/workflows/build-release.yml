@@ -91,7 +91,7 @@ jobs:
           find artifacts -type f -exec cp {} release-files/ \;
           cat release-files/SHA256SUMS-*.txt > release-files/SHA256SUMS.txt 2>/dev/null || true
           ls -lh release-files/
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           fail_on_unmatched_files: false
