@@ -17,7 +17,7 @@ public struct DiagnosticsReport: Codable, Equatable, Sendable {
     public let logPath: String
 
     public static func collect(
-        version: String = "2.0.0",
+        version: String = "2.0.1",
         configURL: URL = ConfigStore.defaultConfigURL,
         monitor: SystemMonitor = SystemMonitor()
     ) -> DiagnosticsReport {

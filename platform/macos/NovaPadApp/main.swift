@@ -2,9 +2,13 @@ import AppKit
 import Foundation
 import NovaPadCore
 
-let novaPadVersion = "2.0.0"
+let novaPadVersion = "2.0.1"
 
 let args = CommandLine.arguments
+var initialPageName: String? = nil
+if let idx = args.firstIndex(of: "--page"), idx + 1 < args.count {
+    initialPageName = args[idx + 1].lowercased()
+}
 
 if args.contains("--version") {
     let arch = ArchitectureInfo.current

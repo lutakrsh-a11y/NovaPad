@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "2.0.0"
+    [string]$Version = "2.0.1"
 )
 $ErrorActionPreference = "Stop"
 
@@ -61,9 +61,25 @@ Section "Uninstall"
 SectionEnd
 "@ | Set-Content -Path $NsisScript -Encoding UTF8
     & $Makensis $NsisScript
+    if (-not (Test-Path $OutSetup)) { throw "NSIS failed to create $OutSetup" }
     Write-Host "==> Created $OutSetup"
+
+    # Real silent install -> verify binary -> clean uninstall smoke test
+    $TestDir = Join-Path $env:TEMP "NovaPad-CI-SmokeTest"
+    if (Test-Path $TestDir) { Remove-Item -Recurse -Force $TestDir }
+    Start-Process -FilePath $OutSetup -ArgumentList "/S", "/D=$TestDir" -Wait
+    $InstalledExe = Join-Path $TestDir "novapad-win.exe"
+    if (-not (Test-Path $InstalledExe)) { throw "Smoke test FAILED: $InstalledExe missing after install" }
+    Write-Host "==> Smoke test version: $(& $InstalledExe --version)"
+    Write-Host "==> Smoke test diagnostics:"
+    & $InstalledExe --diagnostics
+    $Uninstaller = Join-Path $TestDir "Uninstall.exe"
+    Start-Process -FilePath $Uninstaller -ArgumentList "/S" -Wait
+    Start-Sleep -Seconds 2
+    if (Test-Path $InstalledExe) { throw "Smoke test FAILED: $InstalledExe still present after uninstall" }
+    Write-Host "==> Smoke test PASSED: Setup.exe installed, executed, and uninstalled cleanly!"
 } else {
-    Write-Host "NOTE: makensis not found; skipping Setup.exe"
+    throw "ERROR: makensis not found; cannot produce NovaPad-Windows-x64-Setup.exe"
 }
 
 Get-ChildItem $Dist -File | Where-Object { $_.Extension -in ".exe", ".zip" } | ForEach-Object {

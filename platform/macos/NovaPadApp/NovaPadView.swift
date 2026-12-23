@@ -30,11 +30,25 @@ enum NovaSidebarPage: String, CaseIterable, Identifiable {
         case .diagnostics: return "stethoscope"
         }
     }
+    static func fromCLI(_ name: String?) -> NovaSidebarPage {
+        switch name {
+        case "gestures", "gesture": return .gestureStudio
+        case "trackpad", "controls": return .trackpadControls
+        case "edges", "edge": return .edgeControls
+        case "windows", "window": return .windowManager
+        case "automation", "presets": return .automationStudio
+        case "monitor", "device": return .deviceMonitor
+        case "appearance", "theme": return .appearance
+        case "settings": return .settings
+        case "diagnostics", "logs": return .diagnostics
+        default: return .overview
+        }
+    }
 }
 
 struct NovaPadView: View {
     @ObservedObject var viewModel: NovaPadViewModel
-    @State private var selectedPage: NovaSidebarPage = .overview
+    @State private var selectedPage: NovaSidebarPage = NovaSidebarPage.fromCLI(initialPageName)
 
     // Gesture Studio creation state
     @State private var newRuleName = ""

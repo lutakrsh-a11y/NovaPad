@@ -28,8 +28,17 @@ All drafts below are factual, non-spammy, and tailored to each platform's commun
 **Title:** `Reading Raw Apple Trackpad Contacts in Swift Without External Dependencies (PAC-Safe 96-Byte ABI)`
 - Covers `dlopen`/`dlsym` loading of `MultitouchSupport.framework`, `_Static_assert(sizeof(NovaMTTouch) == 96)`, separating pure gesture state machines (`GestureRecognizer`) from OS event synthesis, and keeping MIT license hygiene clean when studying `GPL-3.0` projects.
 
-### D. Product Hunt (when ready with live video + screenshots)
-**Tagline:** `Turn your laptop trackpad into a pro control surface.`
+### D. Product Hunt (Complete Launch Kit — Gallery Ready)
+- **Tagline (54 chars):** `Turn your laptop trackpad into a pro control surface.`
+- **Description:** `NovaPad Ultimate is a free, open-source (MIT), zero-dependency trackpad productivity platform. Combine left/right edge volume & brightness sliders, 3-finger tap middle-click, 3-finger CAD/3D middle-drag, 4-finger window snapping, declarative JSON gesture rules, linear scroll tuning, and real-time hardware telemetry in one sleek native app.`
+- **Gallery Assets (Ready in `docs/assets/`):**
+  1. `social-preview.jpg` (1280×640 hero banner)
+  2. `screenshot-overview.jpg` (Live Trackpad Radar & CPU/RAM/Battery rings)
+  3. `screenshot-gestures.jpg` (Gesture Studio & per-app rules)
+  4. `screenshot-trackpad.jpg` (Native tweaks, MiddleClick & MiddleDrag)
+  5. `screenshot-monitor.jpg` (Real Mach/IOKit telemetry)
+- **Maker First Comment:**
+  > Hey Product Hunt! I built NovaPad because I was tired of juggling 4 separate tiny apps on macOS just for edge volume/brightness sliders, 3-finger middle-click, CAD/3D middle-drag, and predictable linear scrolling. It's 100% free, MIT-licensed, zero third-party runtime dependencies, and ships with a full native SwiftUI studio on macOS (Universal, Intel, Apple Silicon) plus honest native Rust CLI adapters for Windows and Linux. Check `docs/PLATFORM_MATRIX.md` for exact OS parity — feedback and Apple Silicon testers welcome!
 
 ### E. X / Bluesky / LinkedIn (5 Variations)
 1. **Problem/Solution:** Tired of installing 4 separate trackpad apps on macOS? Meet NovaPad Ultimate v2.0 — edge sliders, 3-finger middle-click & CAD drag, window snapping, JSON rules, and zero third-party dependencies (MIT).

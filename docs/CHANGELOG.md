@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.0.1 — Global Launch & Windows Installer Verification (2026-12-23)
+- Fixed NSIS `makensis` resolution on Windows CI and added automated silent install → `--version`/`--diagnostics` → silent uninstall smoke test for `NovaPad-Windows-x64-Setup.exe`.
+- Added `--page <name>` CLI launch flag on macOS for direct navigation to any of the 10 dashboard pages (also enables reproducible screenshot documentation).
+- Added genuine captured macOS UI screenshots (`docs/assets/screenshot-*.jpg`).
+- Added `.github/workflows/security.yml` (zero-dependency audit, MIT license verification, secret pattern scan).
+- Added 5 verifiable technical articles (`docs/ARTICLES.md`) and enriched Product Hunt / Hacker News / Reddit launch campaigns.
+
 ## v2.0.0 — Ultimate Edition (2026-12-23)
 - Reorganized repository into cross-platform layout (`core/`, `platform/macos/`, `platform/windows/`, `platform/linux/`, `ui/`, `resources/`, `tests/`, `scripts/`, `docs/`).
 - Redesigned macOS app with **Liquid Glass Sidebar Studio** (10 real pages, 3 themes: Dark Glass / Light Glass / Aurora, 6 accent colors, custom generated `AppIcon.icns`).

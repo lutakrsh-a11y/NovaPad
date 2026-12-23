@@ -1,6 +1,6 @@
 [package]
 name = "novapad-win"
-version = "2.0.0"
+version = "2.0.1"
 edition = "2021"
 license = "MIT"
 description = "Native Windows 10/11 adapter for NovaPad Ultimate (Win32 APIs, zero external crates)"

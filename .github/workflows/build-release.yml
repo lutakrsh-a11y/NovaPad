@@ -41,12 +41,11 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install NSIS
-        run: choco install nsis -y --no-progress
-      - name: Build Windows Setup.exe & Portable ZIP
+      - name: Install NSIS & build Windows Setup.exe + Portable ZIP
         shell: pwsh
         run: |
-          $ver = if ($env:GITHUB_REF -like "refs/tags/v*") { $env:GITHUB_REF_NAME.Substring(1) } else { "2.0.0" }
+          choco install nsis -y --no-progress
+          $ver = if ($env:GITHUB_REF -like "refs/tags/v*") { $env:GITHUB_REF_NAME.Substring(1) } else { "2.0.1" }
           ./scripts/build_windows.ps1 -Version $ver
       - uses: actions/upload-artifact@v4
         with:

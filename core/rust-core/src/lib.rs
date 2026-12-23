@@ -3,7 +3,7 @@
 
 use std::fmt;
 
-pub const VERSION: &str = "2.0.0";
+pub const VERSION: &str = "2.0.1";
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct TouchPoint {

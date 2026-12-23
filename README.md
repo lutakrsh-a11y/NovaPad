@@ -20,6 +20,16 @@
   <img src="docs/assets/hero-demo.svg" width="900" alt="NovaPad Ultimate Animated Gesture Demo" />
 </p>
 
+## Screenshots (Real macOS `v2.0.1` Captures)
+
+| Overview & Live Trackpad Radar | Gesture Studio (Per-App Rules) |
+| --- | --- |
+| ![NovaPad Overview](docs/assets/screenshot-overview.jpg) | ![NovaPad Gesture Studio](docs/assets/screenshot-gestures.jpg) |
+
+| Trackpad Controls & MiddleDrag | Device Monitor (Real Mach / IOKit Telemetry) |
+| --- | --- |
+| ![NovaPad Trackpad Controls](docs/assets/screenshot-trackpad.jpg) | ![NovaPad Device Monitor](docs/assets/screenshot-monitor.jpg) |
+
 ---
 
 ## Why NovaPad?
@@ -91,6 +101,7 @@ Get verified builds from **[GitHub Releases](https://github.com/lutakrsh-a11y/No
 
 - [Platform Capability Matrix](docs/PLATFORM_MATRIX.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Technical Articles](docs/ARTICLES.md)
 - [Comparison vs Other Tools](docs/COMPARISON.md)
 - [Building from Source](docs/BUILDING.md)
 - [Installation & Uninstallation](docs/INSTALLATION.md)
