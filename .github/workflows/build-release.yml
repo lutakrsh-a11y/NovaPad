@@ -35,6 +35,9 @@ jobs:
         with:
           name: NovaPad-macOS-Builds
           path: |
+            dist/NovaPad-universal.dmg
+            dist/NovaPad-intel-x86_64.dmg
+            dist/NovaPad-apple-silicon-arm64.dmg
             dist/NovaPad-universal.zip
             dist/NovaPad-intel-x86_64.zip
             dist/NovaPad-apple-silicon-arm64.zip
@@ -46,6 +49,9 @@ jobs:
         with:
           generate_release_notes: true
           files: |
+            dist/NovaPad-universal.dmg
+            dist/NovaPad-intel-x86_64.dmg
+            dist/NovaPad-apple-silicon-arm64.dmg
             dist/NovaPad-universal.zip
             dist/NovaPad-intel-x86_64.zip
             dist/NovaPad-apple-silicon-arm64.zip

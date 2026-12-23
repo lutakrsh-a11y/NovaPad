@@ -166,6 +166,16 @@ EOF
         ditto -c -k --keepParent "${APP_NAME}.app" "$DIST_DIR/${APP_NAME}-${variant}.zip"
     )
     echo "==> Packaged $DIST_DIR/${APP_NAME}-${variant}.zip"
+
+    local dmg_stage="$DIST_DIR/dmg-stage-${variant}"
+    local dmg_path="$DIST_DIR/${APP_NAME}-${variant}.dmg"
+    rm -rf "$dmg_stage" "$dmg_path"
+    mkdir -p "$dmg_stage"
+    cp -R "$app_dir" "$dmg_stage/${APP_NAME}.app"
+    ln -s /Applications "$dmg_stage/Applications"
+    hdiutil create -volname "${APP_NAME} ${arch_label}" -srcfolder "$dmg_stage" -ov -format UDZO "$dmg_path" >/dev/null
+    rm -rf "$dmg_stage"
+    echo "==> Packaged $dmg_path"
 }
 
 package_app "intel-x86_64" "$BIN_X64" "Intel x86_64"
@@ -176,8 +186,8 @@ rm -f "$BIN_UNIV"
 
 (
     cd "$DIST_DIR"
-    shasum -a 256 ./*.zip > SHA256SUMS.txt
+    shasum -a 256 ./*.zip ./*.dmg > SHA256SUMS.txt
 )
 
 echo "==> Done! Release artifacts in $DIST_DIR:"
-ls -lh "$DIST_DIR"/*.zip "$DIST_DIR/SHA256SUMS.txt"
+ls -lh "$DIST_DIR"/*.zip "$DIST_DIR"/*.dmg "$DIST_DIR/SHA256SUMS.txt"

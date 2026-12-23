@@ -19,20 +19,20 @@ NovaPad combines the best ideas from five open-source macOS trackpad utilities i
 
 ---
 
-## Downloads (3 Targets)
+## Downloads (3 Targets — DMG & ZIP)
 
 Grab the latest build from [GitHub Releases](https://github.com/lutakrsh-a11y/NovaPad/releases):
 
-- **`NovaPad-universal.zip`** — Recommended. Single fat binary running natively on both Intel & Apple Silicon Macs (`arm64` + `x86_64`).
-- **`NovaPad-apple-silicon-arm64.zip`** — Dedicated Apple Silicon (M1/M2/M3/M4+) build.
-- **`NovaPad-intel-x86_64.zip`** — Dedicated Intel Mac build.
+- **`NovaPad-universal.dmg`** / `.zip` — Recommended. Single fat binary running natively on both Intel & Apple Silicon Macs (`arm64` + `x86_64`).
+- **`NovaPad-apple-silicon-arm64.dmg`** / `.zip` — Dedicated Apple Silicon (M1/M2/M3/M4+) build.
+- **`NovaPad-intel-x86_64.dmg`** / `.zip` — Dedicated Intel Mac build.
 - **`SHA256SUMS.txt`** — Checksums for all release archives.
 
 ---
 
 ## Installation & First Run
 
-1. Unzip your chosen archive and drag `NovaPad.app` to `/Applications`.
+1. Open the `.dmg` and drag `NovaPad.app` to `Applications` (or unzip a `.zip`).
 2. Because releases are ad-hoc signed, remove quarantine on first launch:
    ```bash
    xattr -cr /Applications/NovaPad.app
