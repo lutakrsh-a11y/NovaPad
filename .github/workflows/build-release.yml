@@ -14,7 +14,7 @@ jobs:
   macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run Swift unit tests
         run: swift test
       - name: Run Rust core tests
@@ -40,7 +40,7 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install NSIS & build Windows Setup.exe + Portable ZIP
         shell: pwsh
         run: |
@@ -58,7 +58,7 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install packaging tools (rpm, dpkg, fuse)
         run: |
           sudo apt-get update
