@@ -10,6 +10,8 @@ final class ConfigStoreTests: XCTestCase {
 
         let store = ConfigStore(fileURL: configURL)
         var original = NovaPadConfig.default
+        original.appearance.theme = .aurora
+        original.appearance.accent = .auroraPurple
         original.edgeSliders.leftTarget = .volume
         original.edgeSliders.rightTarget = .brightness
         original.linearTuning.reverseVerticalScroll = true
@@ -35,9 +37,32 @@ final class ConfigStoreTests: XCTestCase {
         XCTAssertEqual(store.load(), .default)
     }
 
-    func testArchitectureInfoIsPopulated() {
+    func testV1ConfigBackwardCompatibility() throws {
+        let v1JSON = """
+        {
+          "engineEnabled": true,
+          "hapticsEnabled": false,
+          "swipeThreshold": 0.18
+        }
+        """
+        let decoded = try JSONDecoder().decode(NovaPadConfig.self, from: Data(v1JSON.utf8))
+        XCTAssertEqual(decoded.hapticsEnabled, false)
+        XCTAssertEqual(decoded.swipeThreshold, 0.18, accuracy: 0.001)
+        XCTAssertEqual(decoded.appearance.theme, .darkGlass)
+    }
+
+    func testPresetApplication() {
+        var cfg = NovaPadConfig.default
+        XCTAssertTrue(PresetManager.apply(presetID: "cad-3d", to: &cfg))
+        XCTAssertEqual(cfg.activePresetName, "CAD / 3D Studio")
+        XCTAssertTrue(cfg.linearTuning.disableScrollAcceleration)
+    }
+
+    func testArchitectureInfoAndSystemMonitor() {
         let arch = ArchitectureInfo.current
         XCTAssertFalse(arch.architecture.isEmpty)
-        XCTAssertFalse(arch.friendlyName.isEmpty)
+        let snap = SystemMonitor().sample()
+        XCTAssertGreaterThan(snap.cpuCores, 0)
+        XCTAssertGreaterThan(snap.ramTotalGB, 0)
     }
 }

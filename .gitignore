@@ -1,8 +1,14 @@
 .build/
 .build-cli/
 dist/
+dist-windows/
+dist-linux/
+target/
 .swiftpm/
 *.xcodeproj
 *.xcworkspace
 .DS_Store
 DerivedData/
+
+resources/AppIcon.icns
+resources/AppIcon.png

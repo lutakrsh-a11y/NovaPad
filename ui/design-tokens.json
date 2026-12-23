@@ -1,0 +1,36 @@
+{
+  "name": "NovaPad Ultimate Design Tokens",
+  "version": "2.0.0",
+  "inspiration": ["Liquid Glass", "Modern Material Design", "Pixel-inspired clarity"],
+  "themes": {
+    "dark_glass": {
+      "background": ["#0A0F1F", "#121726", "#0F1229"],
+      "surface": "rgba(255, 255, 255, 0.055)",
+      "border": "rgba(255, 255, 255, 0.10)",
+      "textPrimary": "#FFFFFF",
+      "textSecondary": "rgba(255, 255, 255, 0.62)"
+    },
+    "light_glass": {
+      "background": ["#EBF2FC", "#E3EBF9", "#EDECFC"],
+      "surface": "rgba(255, 255, 255, 0.68)",
+      "border": "rgba(0, 0, 0, 0.09)",
+      "textPrimary": "#171E33",
+      "textSecondary": "#4F5C75"
+    },
+    "aurora": {
+      "background": ["#0D0A26", "#210F3D", "#0A2638"],
+      "surface": "rgba(255, 255, 255, 0.06)",
+      "border": "rgba(168, 85, 247, 0.25)",
+      "textPrimary": "#FFFFFF",
+      "textSecondary": "rgba(255, 255, 255, 0.68)"
+    }
+  },
+  "accents": {
+    "cyan": "#22D3EE",
+    "electric_blue": "#3B82F6",
+    "aurora_purple": "#A855F7",
+    "soft_teal": "#2DD4BF",
+    "indigo": "#6366F1",
+    "emerald": "#10B981"
+  }
+}

@@ -1,0 +1,13 @@
+[package]
+name = "novapad-win"
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+description = "Native Windows 10/11 adapter for NovaPad Ultimate (Win32 APIs, zero external crates)"
+
+[[bin]]
+name = "novapad-win"
+path = "src/main.rs"
+
+[dependencies]
+novapad-core = { path = "../../core/rust-core" }

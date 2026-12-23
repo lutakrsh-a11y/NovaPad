@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NovaPadConfig",
+  "type": "object",
+  "required": ["schemaVersion", "engineEnabled", "edgeSliders", "middleClickDrag", "linearTuning", "gestureRules"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 2 },
+    "activePresetName": { "type": "string" },
+    "engineEnabled": { "type": "boolean" },
+    "hapticsEnabled": { "type": "boolean" },
+    "appearance": {
+      "type": "object",
+      "properties": {
+        "theme": { "enum": ["dark_glass", "light_glass", "aurora"] },
+        "accent": { "enum": ["cyan", "electric_blue", "aurora_purple", "soft_teal", "indigo", "emerald"] },
+        "radarGlowEnabled": { "type": "boolean" }
+      }
+    },
+    "edgeSliders": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "edgeWidth": { "type": "number", "minimum": 0.04, "maximum": 0.18 },
+        "sensitivity": { "type": "number", "minimum": 0.4, "maximum": 2.5 },
+        "leftTarget": { "enum": ["brightness", "volume", "scroll", "disabled"] },
+        "rightTarget": { "enum": ["brightness", "volume", "scroll", "disabled"] }
+      }
+    },
+    "swipeThreshold": { "type": "number", "minimum": 0.06, "maximum": 0.30 }
+  }
+}

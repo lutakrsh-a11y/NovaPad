@@ -12,11 +12,14 @@ public struct DiagnosticsReport: Codable, Equatable, Sendable {
     public let multitouchFrameworkAvailable: Bool
     public let multitouchStatus: String
     public let trackpadState: TrackpadSystemState
+    public let hardware: HardwareSnapshot
     public let configPath: String
+    public let logPath: String
 
     public static func collect(
-        version: String = "1.0.0",
-        configURL: URL = ConfigStore.defaultConfigURL
+        version: String = "2.0.0",
+        configURL: URL = ConfigStore.defaultConfigURL,
+        monitor: SystemMonitor = SystemMonitor()
     ) -> DiagnosticsReport {
         let mtAvailable = nova_mt_is_available()
         let mtStatus = String(cString: nova_mt_last_status())
@@ -32,7 +35,9 @@ public struct DiagnosticsReport: Codable, Equatable, Sendable {
             multitouchFrameworkAvailable: mtAvailable,
             multitouchStatus: mtStatus,
             trackpadState: SystemTweaks.readCurrentState(),
-            configPath: configURL.path
+            hardware: monitor.sample(),
+            configPath: configURL.path,
+            logPath: AppLogger.shared.logFileURL.path
         )
     }
 

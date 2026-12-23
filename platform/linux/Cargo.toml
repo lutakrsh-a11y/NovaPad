@@ -1,0 +1,13 @@
+[package]
+name = "novapad-linux"
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+description = "Native Linux adapter for NovaPad Ultimate (X11/Wayland/libinput/procfs/sysfs, zero external crates)"
+
+[[bin]]
+name = "novapad-linux"
+path = "src/main.rs"
+
+[dependencies]
+novapad-core = { path = "../../core/rust-core" }

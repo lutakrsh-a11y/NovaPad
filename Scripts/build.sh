@@ -1,19 +1,35 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION="${1:-1.0.0}"
+VERSION="${1:-2.0.0}"
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
 BUILD_DIR="$ROOT_DIR/.build-cli"
 APP_NAME="NovaPad"
 BUNDLE_ID="com.lutakrsh.novapad"
 SDK_PATH="$(xcrun --show-sdk-path)"
+MAC_ROOT="$ROOT_DIR/platform/macos"
 
-echo "==> Building $APP_NAME v$VERSION (Intel x86_64, Apple Silicon arm64, Universal)"
+echo "==> Building $APP_NAME Ultimate v$VERSION (Intel x86_64, Apple Silicon arm64, Universal)"
 echo "==> Using SDK: $SDK_PATH"
 
 rm -rf "$DIST_DIR" "$BUILD_DIR"
-mkdir -p "$DIST_DIR" "$BUILD_DIR"
+mkdir -p "$DIST_DIR" "$BUILD_DIR" "$ROOT_DIR/resources"
+
+# Generate custom futuristic AppIcon.icns programmatically
+echo "==> Generating custom AppIcon.icns..."
+ICON_PNG="$ROOT_DIR/resources/AppIcon.png"
+ICONSET_DIR="$BUILD_DIR/AppIcon.iconset"
+ICON_ICNS="$ROOT_DIR/resources/AppIcon.icns"
+swiftc -O "$ROOT_DIR/scripts/generate_icon.swift" -framework AppKit -framework CoreGraphics -o "$BUILD_DIR/gen_icon"
+"$BUILD_DIR/gen_icon" "$ICON_PNG"
+mkdir -p "$ICONSET_DIR"
+for sz in 16 32 128 256 512; do
+    sips -z "$sz" "$sz" "$ICON_PNG" --out "$ICONSET_DIR/icon_${sz}x${sz}.png" >/dev/null
+    sz2=$((sz * 2))
+    sips -z "$sz2" "$sz2" "$ICON_PNG" --out "$ICONSET_DIR/icon_${sz}x${sz}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONSET_DIR" -o "$ICON_ICNS"
 
 use_swiftpm=0
 if xcrun --sdk macosx --show-sdk-platform-path >/dev/null 2>&1; then
@@ -35,14 +51,13 @@ build_arch_direct() {
     clang -c -O2 \
         -target "$target" \
         -isysroot "$SDK_PATH" \
-        -I "$ROOT_DIR/Sources/CMultitouchBridge/include" \
-        "$ROOT_DIR/Sources/CMultitouchBridge/MultitouchBridge.c" \
+        -I "$MAC_ROOT/CMultitouchBridge/include" \
+        "$MAC_ROOT/CMultitouchBridge/MultitouchBridge.c" \
         -o "$obj_c"
 
-    # Generate module.modulemap for direct swiftc import of CMultitouchBridge
     cat > "$arch_dir/module.modulemap" <<EOF
 module CMultitouchBridge {
-    header "$ROOT_DIR/Sources/CMultitouchBridge/include/MultitouchBridge.h"
+    header "$MAC_ROOT/CMultitouchBridge/include/MultitouchBridge.h"
     export *
 }
 EOF
@@ -50,7 +65,7 @@ EOF
     local core_sources=()
     while IFS= read -r -d '' f; do
         core_sources+=("$f")
-    done < <(find "$ROOT_DIR/Sources/NovaPadCore" -name '*.swift' -print0 | sort -z)
+    done < <(find "$MAC_ROOT/NovaPadCore" -name '*.swift' -print0 | sort -z)
 
     echo "  -> [$arch] Compiling NovaPadCore (${#core_sources[@]} files)..."
     swiftc -O \
@@ -66,7 +81,7 @@ EOF
     local app_sources=()
     while IFS= read -r -d '' f; do
         app_sources+=("$f")
-    done < <(find "$ROOT_DIR/Sources/NovaPadApp" -name '*.swift' -print0 | sort -z)
+    done < <(find "$MAC_ROOT/NovaPadApp" -name '*.swift' -print0 | sort -z)
 
     echo "  -> [$arch] Compiling & linking NovaPadApp (${#app_sources[@]} files)..."
     swiftc -O \
@@ -84,6 +99,7 @@ EOF
         -framework IOKit \
         -framework ServiceManagement \
         -framework Combine \
+        -framework UniformTypeIdentifiers \
         "${app_sources[@]}" \
         -o "$out_bin"
 }
@@ -123,6 +139,7 @@ package_app() {
     mkdir -p "$macos" "$resources"
     cp "$binary_path" "$macos/$APP_NAME"
     chmod +x "$macos/$APP_NAME"
+    cp "$ICON_ICNS" "$resources/AppIcon.icns"
 
     cat > "$contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -132,7 +149,7 @@ package_app() {
     <key>CFBundleName</key>
     <string>${APP_NAME}</string>
     <key>CFBundleDisplayName</key>
-    <string>${APP_NAME}</string>
+    <string>${APP_NAME} Ultimate</string>
     <key>CFBundleIdentifier</key>
     <string>${BUNDLE_ID}</string>
     <key>CFBundleVersion</key>
@@ -141,6 +158,8 @@ package_app() {
     <string>${VERSION}</string>
     <key>CFBundleExecutable</key>
     <string>${APP_NAME}</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>LSMinimumSystemVersion</key>
@@ -150,11 +169,11 @@ package_app() {
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSAppleEventsUsageDescription</key>
-    <string>NovaPad uses Apple Events and Accessibility to perform window snapping and custom gestures.</string>
+    <string>NovaPad uses Accessibility and Apple Events for window snapping and custom gestures.</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>CFBundleGetInfoString</key>
-    <string>${APP_NAME} ${VERSION} (${arch_label}) — Unified Futuristic Mac Trackpad Suite</string>
+    <string>${APP_NAME} Ultimate ${VERSION} (${arch_label})</string>
 </dict>
 </plist>
 EOF
@@ -186,8 +205,8 @@ rm -f "$BIN_UNIV"
 
 (
     cd "$DIST_DIR"
-    shasum -a 256 ./*.zip ./*.dmg > SHA256SUMS.txt
+    shasum -a 256 ./*.zip ./*.dmg > SHA256SUMS-macos.txt
 )
 
-echo "==> Done! Release artifacts in $DIST_DIR:"
-ls -lh "$DIST_DIR"/*.zip "$DIST_DIR"/*.dmg "$DIST_DIR/SHA256SUMS.txt"
+echo "==> Done! macOS artifacts in $DIST_DIR:"
+ls -lh "$DIST_DIR"/*.dmg "$DIST_DIR"/*.zip "$DIST_DIR/SHA256SUMS-macos.txt"

@@ -59,6 +59,7 @@ public final class MultitouchEngine {
         linearTuning.start()
 
         let status = String(cString: nova_mt_last_status())
+        AppLogger.shared.log("MultitouchEngine started: \(status)")
         updateStatus(status)
         return isRunning
     }
@@ -71,6 +72,7 @@ public final class MultitouchEngine {
         processingQueue.async { [weak self] in
             self?.recognizer.reset()
         }
+        AppLogger.shared.log("MultitouchEngine stopped")
         updateStatus("Stopped")
     }
 

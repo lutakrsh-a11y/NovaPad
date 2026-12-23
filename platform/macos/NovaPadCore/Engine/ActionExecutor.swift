@@ -48,7 +48,9 @@ public final class ActionExecutor {
             postMouseEvent(type: .mouseMoved, button: .left, at: next)
 
         case .multiTap(let fingers):
+            let activeBundle = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
             for rule in config.gestureRules where rule.enabled {
+                guard ruleMatchesActiveApp(rule, activeBundleID: activeBundle) else { continue }
                 if case .tap(let f) = rule.trigger, f == fingers {
                     // Middle click is already fired directly by .middleClick event when fingers match
                     if rule.action == .middleClick &&
@@ -56,17 +58,29 @@ public final class ActionExecutor {
                         config.middleClickDrag.middleClickFingers == fingers {
                         continue
                     }
+                    AppLogger.shared.log("Rule fired: \(rule.name) [\(rule.scopeDescription)]")
                     execute(action: rule.action, config: config)
                 }
             }
 
         case .swipe(let fingers, let direction):
+            let activeBundle = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
             for rule in config.gestureRules where rule.enabled {
+                guard ruleMatchesActiveApp(rule, activeBundleID: activeBundle) else { continue }
                 if case .swipe(let f, let dir) = rule.trigger, f == fingers, dir == direction {
+                    AppLogger.shared.log("Rule fired: \(rule.name) [\(rule.scopeDescription)]")
                     execute(action: rule.action, config: config)
                 }
             }
         }
+    }
+
+    private func ruleMatchesActiveApp(_ rule: GestureRule, activeBundleID: String?) -> Bool {
+        guard let filter = rule.appBundleID?.trimmingCharacters(in: .whitespaces), !filter.isEmpty else {
+            return true
+        }
+        guard let active = activeBundleID else { return false }
+        return active.caseInsensitiveCompare(filter) == .orderedSame
     }
 
     public func execute(action: GestureAction, config: NovaPadConfig) {

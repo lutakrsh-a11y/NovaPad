@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import NovaPadCore
 
-let novaPadVersion = "1.0.1"
+let novaPadVersion = "2.0.0"
 
 let args = CommandLine.arguments
 
@@ -36,9 +36,15 @@ if args.contains("--export-config") {
     }
 }
 
+if args.contains("--presets") {
+    for p in PresetManager.allPresets {
+        print("\(p.id): \(p.name) — \(p.subtitle)")
+    }
+    exit(0)
+}
+
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
-// Regular activation policy ensures Dock icon + visible window appear on launch
 app.setActivationPolicy(.regular)
 app.run()

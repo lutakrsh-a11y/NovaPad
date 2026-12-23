@@ -13,13 +13,13 @@ let package = Package(
     targets: [
         .target(
             name: "CMultitouchBridge",
-            path: "Sources/CMultitouchBridge",
+            path: "platform/macos/CMultitouchBridge",
             publicHeadersPath: "include"
         ),
         .target(
             name: "NovaPadCore",
             dependencies: ["CMultitouchBridge"],
-            path: "Sources/NovaPadCore",
+            path: "platform/macos/NovaPadCore",
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("ApplicationServices"),
@@ -30,7 +30,7 @@ let package = Package(
         .executableTarget(
             name: "NovaPadApp",
             dependencies: ["NovaPadCore"],
-            path: "Sources/NovaPadApp",
+            path: "platform/macos/NovaPadApp",
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("SwiftUI"),
@@ -40,7 +40,7 @@ let package = Package(
         .testTarget(
             name: "NovaPadCoreTests",
             dependencies: ["NovaPadCore"],
-            path: "Tests/NovaPadCoreTests"
+            path: "tests/NovaPadCoreTests"
         )
     ]
 )

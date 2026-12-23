@@ -1,4 +1,4 @@
-name: Build & Release NovaPad
+name: Build, Test & Release NovaPad Ultimate
 
 on:
   push:
@@ -11,29 +11,23 @@ permissions:
   contents: write
 
 jobs:
-  build-and-test:
+  macos:
     runs-on: macos-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Show Swift version
-        run: swift --version
-
-      - name: Run unit tests
+      - uses: actions/checkout@v4
+      - name: Run Swift unit tests
         run: swift test
-
-      - name: Build Intel, Apple Silicon, and Universal packages
+      - name: Run Rust core tests
+        run: cargo test --workspace
+      - name: Build Intel, Apple Silicon & Universal DMG + ZIP
         run: |
-          chmod +x Scripts/build.sh
+          chmod +x scripts/build.sh
           VERSION="${GITHUB_REF_NAME#v}"
-          if [[ "$GITHUB_REF" != refs/tags/* ]]; then VERSION="1.0.0"; fi
-          ./Scripts/build.sh "$VERSION"
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+          if [[ "$GITHUB_REF" != refs/tags/* ]]; then VERSION="2.0.0"; fi
+          ./scripts/build.sh "$VERSION"
+      - uses: actions/upload-artifact@v4
         with:
-          name: NovaPad-macOS-Builds
+          name: NovaPad-macOS
           path: |
             dist/NovaPad-universal.dmg
             dist/NovaPad-intel-x86_64.dmg
@@ -41,18 +35,64 @@ jobs:
             dist/NovaPad-universal.zip
             dist/NovaPad-intel-x86_64.zip
             dist/NovaPad-apple-silicon-arm64.zip
-            dist/SHA256SUMS.txt
+            dist/SHA256SUMS-macos.txt
 
-      - name: Publish GitHub Release on Tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+      - name: Build Windows Setup.exe & Portable ZIP
+        shell: pwsh
+        run: |
+          $ver = if ($env:GITHUB_REF -like "refs/tags/v*") { $env:GITHUB_REF_NAME.Substring(1) } else { "2.0.0" }
+          ./scripts/build_windows.ps1 -Version $ver
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NovaPad-Windows
+          path: |
+            dist-windows/NovaPad-Windows-x64-Setup.exe
+            dist-windows/NovaPad-Windows-x64-Portable.zip
+            dist-windows/SHA256SUMS-windows.txt
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install packaging tools (rpm, dpkg, fuse)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm dpkg libfuse2 file
+          curl -fsSL -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage || true
+          if [ -s /tmp/appimagetool ]; then chmod +x /tmp/appimagetool && sudo mv /tmp/appimagetool /usr/local/bin/appimagetool; fi
+      - name: Build Linux .deb, .rpm, .AppImage & Portable tar.gz
+        run: |
+          chmod +x scripts/build_linux.sh
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ "$GITHUB_REF" != refs/tags/* ]]; then VERSION="2.0.0"; fi
+          ./scripts/build_linux.sh "$VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NovaPad-Linux
+          path: dist-linux/*
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [ macos, windows, linux ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Consolidate checksums
+        run: |
+          mkdir -p release-files
+          find artifacts -type f -exec cp {} release-files/ \;
+          cat release-files/SHA256SUMS-*.txt > release-files/SHA256SUMS.txt 2>/dev/null || true
+          ls -lh release-files/
+      - uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: |
-            dist/NovaPad-universal.dmg
-            dist/NovaPad-intel-x86_64.dmg
-            dist/NovaPad-apple-silicon-arm64.dmg
-            dist/NovaPad-universal.zip
-            dist/NovaPad-intel-x86_64.zip
-            dist/NovaPad-apple-silicon-arm64.zip
-            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: false
+          files: release-files/*
